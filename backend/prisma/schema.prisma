@@ -1,0 +1,122 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  RECEPTIONIST
+  DOCTOR
+}
+
+enum AppointmentSource {
+  ONLINE
+  OFFLINE
+}
+
+enum AppointmentStatus {
+  WAITING
+  CALLED
+  IN_CONSULTATION
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+model Hospital {
+  id           String        @id @default(uuid())
+  name         String
+  address      String
+  phone        String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  departments  Department[]
+  doctors      Doctor[]
+  users        User[]
+  appointments Appointment[]
+}
+
+model Department {
+  id         String   @id @default(uuid())
+  name       String
+  hospitalId String
+  hospital   Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  doctors    Doctor[]
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Doctor {
+  id                     String        @id @default(uuid())
+  name                   String
+  specialization         String
+  departmentId           String
+  department             Department    @relation(fields: [departmentId], references: [id], onDelete: Cascade)
+  hospitalId             String
+  hospital               Hospital      @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  avgConsultationMinutes Int           @default(10)
+  createdAt              DateTime      @default(now())
+  updatedAt              DateTime      @updatedAt
+  users                  User[]
+  appointments           Appointment[]
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  role         Role
+  doctorId     String?
+  doctor       Doctor?    @relation(fields: [doctorId], references: [id], onDelete: SetNull)
+  hospitalId   String
+  hospital     Hospital   @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  auditLogs    AuditLog[]
+}
+
+model Patient {
+  id           String        @id @default(uuid())
+  name         String
+  phone        String
+  age          Int
+  gender       String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  appointments Appointment[]
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  patientId       String
+  patient         Patient           @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId        String
+  doctor          Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  hospitalId      String
+  hospital        Hospital          @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+  tokenNumber     Int
+  source          AppointmentSource
+  status          AppointmentStatus @default(WAITING)
+  appointmentDate DateTime          @db.Date
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  auditLogs       AuditLog[]
+
+  @@index([doctorId, appointmentDate])
+  @@index([patientId])
+}
+
+model AuditLog {
+  id            String      @id @default(uuid())
+  appointmentId String
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  action        String
+  performedBy   String?
+  user          User?       @relation(fields: [performedBy], references: [id], onDelete: SetNull)
+  notes         String?
+  createdAt     DateTime    @default(now())
+}
