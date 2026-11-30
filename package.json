@@ -2,6 +2,7 @@
   "name": "mediqueue",
   "version": "1.0.0",
   "description": "MediQueue Hospital Queue Management System",
+  "license": "MIT",
   "private": true,
   "main": "backend/src/app.js",
   "scripts": {

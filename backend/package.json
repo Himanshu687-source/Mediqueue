@@ -2,6 +2,7 @@
   "name": "mediqueue-backend",
   "version": "1.0.0",
   "description": "MediQueue Hospital Queue Management Backend API",
+  "license": "MIT",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
