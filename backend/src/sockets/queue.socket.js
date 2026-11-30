@@ -5,7 +5,7 @@ let ioInstance = null;
 const initSocket = (httpServer, allowedOrigin) => {
   const io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigin || '*',
+      origin: '*',
       methods: ['GET', 'POST'],
       credentials: true,
     },

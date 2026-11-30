@@ -1,7 +1,7 @@
 services:
   # ─── Backend API (Node.js) ─────────────────────────────────────────────
   - type: web
-    name: mediqueue-backend
+    name: mediqueue-2
     runtime: node
     plan: free
     region: singapore
