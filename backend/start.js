@@ -5,6 +5,12 @@ console.log('===============================================');
 console.log('  🏥 MediQueue Production Startup');
 console.log('===============================================');
 
+const FALLBACK_DB_URL = 'postgresql://mediqueue_db_4k5d_user:TilsWAhrGi97728lGAuaUQWbOXfISbQe@dpg-dc65guui0phs73fsg1sg-a/mediqueue_db_4k5d';
+
+if (!process.env.DATABASE_URL) {
+  process.env.DATABASE_URL = FALLBACK_DB_URL;
+}
+
 // Sync database schema at runtime when network database is accessible
 if (process.env.DATABASE_URL) {
   try {
