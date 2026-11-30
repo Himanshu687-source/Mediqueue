@@ -1,13 +1,13 @@
 services:
   # ─── Backend API (Node.js) ─────────────────────────────────────────────
   - type: web
-    name: mediqueue-2
+    name: mediqueue-3
     runtime: node
     plan: free
     region: singapore
     rootDir: backend
-    buildCommand: npm install && npx prisma generate && npx prisma db push && node prisma/seed.js
-    startCommand: node src/app.js
+    buildCommand: npm install && npx prisma generate
+    startCommand: node start.js
     envVars:
       - key: NODE_ENV
         value: production
@@ -20,5 +20,5 @@ services:
       - key: JWT_EXPIRES_IN
         value: 7d
       - key: FRONTEND_URL
-        value: https://mediqueue-himanshu.vercel.app
-    healthCheckPath: /api/health
+        value: https://mediqueue-3.onrender.com
+    healthCheckPath: /health

@@ -1,6 +1,8 @@
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
+const path = require('path');
+const fs = require('fs');
 const { PORT, FRONTEND_URL } = require('./config/env');
 const routes = require('./routes');
 const errorHandler = require('./middleware/errorHandler');
@@ -65,7 +67,17 @@ if (process.env.NODE_ENV !== 'production') {
 // API Routes
 app.use('/api', routes);
 
-// 404 Route Handler
+// Serve Frontend Static SPA if built
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) return next();
+    res.sendFile(path.join(frontendDist, 'index.html'));
+  });
+}
+
+// 404 Route Handler for unmatched API routes
 app.use((req, res) => {
   res.status(404).json({
     success: false,
