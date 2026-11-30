@@ -37,17 +37,7 @@ app.use(
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Root welcome & health endpoints (for browser & Render default health check)
-app.get('/', (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: '🏥 MediQueue Backend API is online and running!',
-    healthCheck: '/api/health',
-    version: '1.0.0',
-    timestamp: new Date().toISOString(),
-  });
-});
-
+// Health check endpoint for Render default monitors
 app.get('/health', (req, res) => {
   res.status(200).json({
     success: true,
@@ -55,6 +45,23 @@ app.get('/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+// Serve Frontend Static SPA if built
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(frontendDist)) {
+  app.use(express.static(frontendDist));
+} else {
+  // Fallback API welcome route if frontend is not built
+  app.get('/', (req, res) => {
+    res.status(200).json({
+      success: true,
+      message: '🏥 MediQueue Backend API is online and running!',
+      healthCheck: '/api/health',
+      version: '1.0.0',
+      timestamp: new Date().toISOString(),
+    });
+  });
+}
 
 // Request logger in dev
 if (process.env.NODE_ENV !== 'production') {
@@ -67,10 +74,8 @@ if (process.env.NODE_ENV !== 'production') {
 // API Routes
 app.use('/api', routes);
 
-// Serve Frontend Static SPA if built
-const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+// SPA Wildcard fallback for client-side routing
 if (fs.existsSync(frontendDist)) {
-  app.use(express.static(frontendDist));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api')) return next();
     res.sendFile(path.join(frontendDist, 'index.html'));

@@ -6,7 +6,7 @@
   "private": true,
   "main": "start.js",
   "scripts": {
-    "build": "cd backend && npm install && npx prisma generate",
+    "build": "cd frontend && npm install && npm run build && cd ../backend && npm install && npx prisma generate",
     "postinstall": "cd backend && npm install && npx prisma generate",
     "start": "node start.js"
   },
